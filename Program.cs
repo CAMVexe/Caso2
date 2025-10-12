@@ -43,7 +43,7 @@ namespace Laboratorio1
         }
         public override string ToString()
         {
-            return $"Código: {Codigo} | Nombre: {Nombre} | Precio: ₡ {Precio} | Stock: {Stock}";
+            return $"Código: {Codigo} | Nombre: {Nombre} | Precio (colones): {Precio} | Stock: {Stock}";
         }
     }
 
@@ -110,7 +110,7 @@ namespace Laboratorio1
 
             nombre = nombre.ToLower();
 
-            var coincidencias = productos.Where(p => p.Nombre.ToLower().Contains(nombre)).ToList(); // p funciona como un "foreach", contains funciona como filtro
+            var coincidencias = productos.Where(p => p.Nombre.ToLower().Contains(nombre)).ToList(); // where toma el elemento de la lista completo, p funciona como un "foreach", contains funciona como filtro parcial
 
             if (coincidencias.Count == 0)
             {
@@ -123,7 +123,7 @@ namespace Laboratorio1
 
         public List<Producto> ListarProductos()
         {
-            return new List<Producto>(productos);
+            return productos;
         }
     }
 
@@ -136,29 +136,130 @@ namespace Laboratorio1
         static void Main()
         {
             Inventario inventario = new Inventario();
+            string opcion;
 
             do
             {
                 Console.WriteLine("BIENVENID@ AL SISTEMA DE INVENTARIO ELECTROMARKET");
                 Console.WriteLine("**************************************************\n");
-                Console.WriteLine("Seleccione una opción:");
-                Console.WriteLine("\n 1. Agregar producto");
-                Console.WriteLine("\n 2. Eliminar producto");
-                Console.WriteLine("\n 3. Actualizar stock");
-                Console.WriteLine("\n 4. Buscar producto");
-                Console.WriteLine("\n 5. Listar productos");
-                Console.WriteLine("\n 6. Salir");
+                Console.WriteLine("Seleccione una opción: \n");
+                Console.WriteLine("1. Agregar producto");
+                Console.WriteLine("2. Eliminar producto");
+                Console.WriteLine("3. Actualizar stock");
+                Console.WriteLine("4. Buscar producto");
+                Console.WriteLine("5. Listar productos");
+                Console.WriteLine("6. Salir");
+                Console.Write("\n Opción: ");
+                opcion = Console.ReadLine();
 
-                string opcion = Console.ReadLine();
+                switch (opcion)
+                {
+                    case "1":
+                        try
+                        {
+                            Console.Write("Ingrese el código del producto: ");
+                            string codigo = Console.ReadLine();
 
-                
-            }
-            while (true);
+                            Console.Write("Ingrese el nombre del producto: ");
+                            string nombre = Console.ReadLine();
 
-            
+                            Console.Write("Ingrese el precio del producto: ");
+                            float precio = float.Parse(Console.ReadLine());
 
+                            Console.Write("Ingrese el stock del producto: ");
+                            int stock = int.Parse(Console.ReadLine());
 
+                            Producto nuevoProducto = new Producto(codigo, nombre, precio, stock); // Crea un objeto necesario como parámetro de AgregarProducto
+                            inventario.AgregarProducto(nuevoProducto);
 
+                            Console.WriteLine("\nProducto agregado exitosamente.");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"\nError: {ex.Message}");
+                        }
+                        break;
+
+                    case "2":
+                        try
+                        {
+                            Console.Write("Ingrese el código del producto a eliminar: ");
+                            string codigoEliminar = Console.ReadLine();
+
+                            inventario.EliminarProducto(codigoEliminar);
+
+                            Console.WriteLine("\nProducto eliminado exitosamente.");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"\nError: {ex.Message}");
+                        }
+                        break;
+
+                    case "3":
+                        try
+                        {
+                            Console.Write("Ingrese el código del producto para actualizar stock: ");
+                            string codigoActualizar = Console.ReadLine();
+
+                            Console.Write("¿Desea sumar o restar stock? (sumar/restar): ");
+                            string operacion = Console.ReadLine().ToLower();
+
+                            Console.Write("Ingrese la cantidad: ");
+                            int cantidad = int.Parse(Console.ReadLine());
+
+                            inventario.ActualizarStock(codigoActualizar, cantidad, operacion);
+
+                            Console.WriteLine("\nStock actualizado exitosamente.");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"\nError: {ex.Message}");
+                        }
+                        break;
+
+                    case "4":
+                        try
+                        {
+                            Console.Write("Ingrese el nombre del producto a buscar: ");
+                            string nombreBuscar = Console.ReadLine();
+
+                            var resultados = inventario.BuscarProducto(nombreBuscar);
+                            Console.WriteLine("\nProductos encontrados:");
+
+                            foreach (var producto in resultados)
+                            {
+                                Console.WriteLine(producto);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"\nError: {ex.Message}");
+                        }
+                        break;
+
+                    case "5":
+                        var productos = inventario.ListarProductos();
+                        if (productos.Count == 0)
+                            Console.WriteLine("\nNo hay productos en el inventario.");
+                        else
+                        {
+                            Console.WriteLine("\nLista de productos:");
+                            foreach (var producto in productos)
+                                Console.WriteLine($"\n{producto}");
+                        }
+                        break;
+
+                    case "6":
+                        Console.WriteLine("\n Hasta luego, saliendo...");
+                        break;
+
+                    default:
+                        Console.WriteLine("\nOpción inválida. Intente de nuevo.");
+                        break;
+                }
+
+            } while (opcion != "6");
         }
     }
 }
