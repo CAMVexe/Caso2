@@ -130,7 +130,7 @@ namespace Laboratorio1
 
 
 
-    // menú que va a utilizar las demás clases como main, va de último
+    // Clase main, menu
     public class Menu
     {
         static void Main()
